@@ -4,28 +4,23 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../config/app_config.dart';
 
 class BaseApi {
-  // 从配置类获取baseUrl
   static const String baseUrl = AppConfig.baseUrl;
 
-  // 获取存储的Token
   static Future<String?> getToken() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString('token');
   }
 
-  // 保存Token
-  static Future<void>  saveToken(String token) async {
+  static Future<void> saveToken(String token) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('token', token);
   }
 
-  // 清除Token
   static Future<void> clearToken() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('token');
   }
 
-  // 通用GET请求
   static Future<Map<String, dynamic>> get(String endpoint) async {
     try {
       final token = await getToken();
@@ -33,7 +28,7 @@ class BaseApi {
         Uri.parse('$baseUrl$endpoint'),
         headers: {
           'Content-Type': 'application/json',
-          if (token != null) 'Authorization': 'Bearer $token',
+          if (token != null) 'Authorization': '$token',
         },
       ).timeout(
         const Duration(milliseconds: AppConfig.connectTimeout),
@@ -48,7 +43,6 @@ class BaseApi {
     }
   }
 
-  // 通用POST请求
   static Future<Map<String, dynamic>> post(String endpoint, Map<String, dynamic> data) async {
     try {
       final token = await getToken();
@@ -56,7 +50,7 @@ class BaseApi {
         Uri.parse('$baseUrl$endpoint'),
         headers: {
           'Content-Type': 'application/json',
-          if (token != null) 'Authorization': 'Bearer $token',
+          if (token != null) 'Authorization': '$token',
         },
         body: jsonEncode(data),
       ).timeout(
@@ -72,7 +66,6 @@ class BaseApi {
     }
   }
 
-  // 通用PUT请求
   static Future<Map<String, dynamic>> put(String endpoint, Map<String, dynamic> data) async {
     try {
       final token = await getToken();
@@ -80,7 +73,7 @@ class BaseApi {
         Uri.parse('$baseUrl$endpoint'),
         headers: {
           'Content-Type': 'application/json',
-          if (token != null) 'Authorization': 'Bearer $token',
+          if (token != null) 'Authorization': '$token',
         },
         body: jsonEncode(data),
       ).timeout(
@@ -96,7 +89,6 @@ class BaseApi {
     }
   }
 
-  // 通用DELETE请求
   static Future<Map<String, dynamic>> delete(String endpoint) async {
     try {
       final token = await getToken();
@@ -104,7 +96,7 @@ class BaseApi {
         Uri.parse('$baseUrl$endpoint'),
         headers: {
           'Content-Type': 'application/json',
-          if (token != null) 'Authorization': 'Bearer $token',
+          if (token != null) 'Authorization': '$token',
         },
       ).timeout(
         const Duration(milliseconds: AppConfig.connectTimeout),
@@ -119,7 +111,6 @@ class BaseApi {
     }
   }
 
-  // 处理响应
   static Map<String, dynamic> _handleResponse(http.Response response) {
     try {
       final data = jsonDecode(response.body);
@@ -144,5 +135,16 @@ class BaseApi {
       rethrow;
     }
   }
-}
 
+  static Map<String, dynamic>? parseJson(String jsonString) {
+    final decoded = jsonDecode(jsonString);
+    if (decoded == null) {
+      return null;
+    }
+    return decoded as Map<String, dynamic>;
+  }
+
+  static List<dynamic> parseJsonArray(String jsonString) {
+    return jsonDecode(jsonString) as List<dynamic>;
+  }
+}

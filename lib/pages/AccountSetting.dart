@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:schedule_hub/utils/jwt_util.dart';
 import '../stores/user_store.dart';
+import '../api/user_api.dart';
 import 'ChangePassword.dart';
 
 class AccountSettingsPage extends StatefulWidget {
@@ -17,27 +19,112 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
   static const Color targetBlue = Color(0xFFD4E7FF);
 
   late final TextEditingController _usernameController;
-  late final TextEditingController _emailController;
+  late final TextEditingController _nicknameController;
   late final TextEditingController _heightController;
   late final TextEditingController _weightController;
+  late final TextEditingController _studentIdController;
+  late final TextEditingController _jwPasswordController;
+
+  bool _isSaving = false;
+  bool _obscureJwPassword = true;
 
   @override
   void initState() {
     super.initState();
     final userInfo = UserStore().value;
+    print('学号${userInfo.studentId}');
+    print('密码${userInfo.jwPassword}');
     _usernameController = TextEditingController(text: userInfo.username);
-    _emailController = TextEditingController(text: userInfo.email);
-    _heightController = TextEditingController(text: userInfo.height.toString());
-    _weightController = TextEditingController(text: userInfo.weight.toString());
+    _nicknameController = TextEditingController(text: userInfo.nickname);
+    _heightController = TextEditingController(text: userInfo.height == null || userInfo.height == 0.0 ? "" : userInfo.height.toString());
+    _weightController = TextEditingController(text: userInfo.weight == null || userInfo.weight == 0.0 ? "" : userInfo.weight.toString());
+    _studentIdController = TextEditingController(text: userInfo.studentId ?? "");
+    _jwPasswordController = TextEditingController(text: userInfo.jwPassword ?? "");
   }
 
   @override
   void dispose() {
     _usernameController.dispose();
-    _emailController.dispose();
+    _nicknameController.dispose();
     _heightController.dispose();
     _weightController.dispose();
+    _studentIdController.dispose();
+    _jwPasswordController.dispose();
     super.dispose();
+  }
+
+  Future<void> _saveProfile() async {
+    if (_isSaving) return;
+
+    setState(() {
+      _isSaving = true;
+    });
+
+    try {
+      final profileData = {
+        'username': _usernameController.text.trim(),
+        'nickname': _nicknameController.text.trim(),
+        'height': double.tryParse(_heightController.text) ?? 175.0,
+        'weight': double.tryParse(_weightController.text) ?? 65.0,
+        'StudentId': _studentIdController.text.trim().isEmpty ? null : _studentIdController.text.trim(),
+        'JWXTPwd': _jwPasswordController.text.trim().isEmpty ? null : _jwPasswordController.text.trim(),
+      };
+
+      final result = await UserApi.updateProfile(profileData);
+
+      if (result['code'] == 0) {
+        final token = result['data'];
+        String username = JwtUtil.getUsername(token) ?? profileData['username'].toString();
+        String nickname = JwtUtil.getNickname(token) ?? profileData['nickname'].toString();
+        double height = JwtUtil.getHeight(token) ?? profileData['height'] as double;
+        double weight = JwtUtil.getWeight(token) ?? profileData['weight'] as double;
+        double bmi = JwtUtil.getBMI(token) ?? 0.0;
+        String? studentId = JwtUtil.getStudentId(token) ?? profileData['StudentId'] as String?;
+        String? jwPassword = JwtUtil.getJwPassword(token) ?? profileData['JWXTPwd'] as String?;
+
+        UserStore().updateBasicInfo(username, nickname);
+        UserStore().updateHeightWeight(height, weight);
+        UserStore().updateBMI(bmi);
+        UserStore().updateStudentInfo(studentId, jwPassword);
+        print("用户资料更新成功: $username, $nickname, $height cm, $weight kg, BMI: $bmi");
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: const Row(
+                children: [
+                  Icon(Icons.check_circle, color: white),
+                  SizedBox(width: 12),
+                  Text("保存成功"),
+                ],
+              ),
+              backgroundColor: primary,
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+          );
+        }
+      } else {
+        throw Exception(result['message'] ?? '保存失败');
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('保存失败: ${e.toString()}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSaving = false;
+        });
+      }
+    }
   }
 
   @override
@@ -117,10 +204,38 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
                     ),
                     const SizedBox(height: 16),
                     _buildInputItem(
-                      title: "邮箱",
-                      controller: _emailController,
-                      icon: Icons.email_outlined,
-                      hint: "请输入您的邮箱地址",
+                      title: "昵称",
+                      controller: _nicknameController,
+                      icon: Icons.badge_outlined,
+                      hint: "请输入您的昵称",
+                    ),
+                    const SizedBox(height: 24),
+                    _buildSectionTitle("教务系统信息"),
+                    const SizedBox(height: 16),
+                    _buildInputItem(
+                      title: "学号",
+                      controller: _studentIdController,
+                      icon: Icons.school_outlined,
+                      hint: "请输入您的学号",
+                    ),
+                    const SizedBox(height: 16),
+                    _buildInputItem(
+                      title: "教务系统密码",
+                      controller: _jwPasswordController,
+                      icon: Icons.admin_panel_settings_outlined,
+                      hint: "请输入教务系统登录密码",
+                      obscureText: _obscureJwPassword,
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          _obscureJwPassword ? Icons.visibility_off : Icons.visibility,
+                          color: textSecondary,
+                        ),
+                        onPressed: () {
+                          setState(() {
+                            _obscureJwPassword = !_obscureJwPassword;
+                          });
+                        },
+                      ),
                     ),
                     const SizedBox(height: 24),
                     _buildSectionTitle("健康资料"),
@@ -133,7 +248,7 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
                             controller: _heightController,
                             icon: Icons.height,
                             keyboardType: TextInputType.number,
-                            hint: "175",
+                            hint: "请输入身高信息",
                           ),
                         ),
                         const SizedBox(width: 16),
@@ -143,7 +258,7 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
                             controller: _weightController,
                             icon: Icons.monitor_weight_outlined,
                             keyboardType: TextInputType.number,
-                            hint: "65",
+                            hint: "请输入体重信息",
                           ),
                         ),
                       ],
@@ -173,36 +288,17 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
                           elevation: 2,
                           shadowColor: primary.withOpacity(0.3),
                         ),
-                        onPressed: () {
-                          UserStore().updateBasicInfo(
-                            _usernameController.text,
-                            _emailController.text,
-                          );
-                          UserStore().updateHeightWeight(
-                            double.tryParse(_heightController.text) ?? 175.0,
-                            double.tryParse(_weightController.text) ?? 65.0,
-                          );
-
-                          if (mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: const Row(
-                                  children: [
-                                    Icon(Icons.check_circle, color: white),
-                                    SizedBox(width: 12),
-                                    Text("保存成功，健康数据已自动更新"),
-                                  ],
-                                ),
-                                backgroundColor: primary,
-                                behavior: SnackBarBehavior.floating,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              ),
-                            );
-                          }
-                        },
-                        child: const Text(
+                        onPressed: _isSaving ? null : _saveProfile,
+                        child: _isSaving
+                            ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(white),
+                          ),
+                        )
+                            : const Text(
                           "保存修改",
                           style: TextStyle(fontSize: 16, color: white, fontWeight: FontWeight.w600),
                         ),
@@ -252,6 +348,8 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
     required IconData icon,
     TextInputType? keyboardType,
     String? hint,
+    bool? obscureText,
+    Widget? suffixIcon,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -268,6 +366,7 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
         TextField(
           controller: controller,
           keyboardType: keyboardType,
+          obscureText: obscureText ?? false,
           decoration: InputDecoration(
             prefixIcon: Container(
               margin: const EdgeInsets.only(right: 8),
@@ -283,6 +382,7 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
               ),
               child: Icon(icon, color: primary, size: 20),
             ),
+            suffixIcon: suffixIcon,
             hintText: hint,
             hintStyle: TextStyle(color: textSecondary.withOpacity(0.5), fontSize: 13),
             border: OutlineInputBorder(

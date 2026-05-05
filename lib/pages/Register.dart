@@ -242,16 +242,24 @@ class _RegisterState extends State<Register> with SingleTickerProviderStateMixin
       final result = await AuthApi.register(username, password);
 
       // 模拟 API 调用延迟
-      await Future.delayed(const Duration(seconds: 1));
-
+      // await Future.delayed(const Duration(seconds: 1));
       // 关闭加载对话框
       Navigator.pop(context);
-
-      // 注册成功后返回登录页
-      Navigator.pop(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('注册成功，请登录')),
-      );
+      final code = result['code'];
+      final message = result['message'] ?? '未知错误';
+      if (code == 0) {
+        // 注册成功后返回登录页
+        Navigator.pop(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('注册成功，请登录')),
+        );
+      }
+      else {
+        // 注册失败，显示后端返回的错误信息
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('注册失败：$message')),
+        );
+      }
     } catch (e) {
       // 关闭加载对话框
       Navigator.pop(context);

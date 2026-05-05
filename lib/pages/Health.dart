@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../stores/user_store.dart';
+import '../viewmodels/UserInfo.dart';
 import 'AccountSetting.dart';
 
 
@@ -117,7 +118,7 @@ class _HealthPageState extends State<HealthPage> {
     return ValueListenableBuilder<UserInfo>(
       valueListenable: UserStore(),
       builder: (context, userInfo, child) {
-        final bmi = UserStore().bmi;
+        final bmi = UserStore().value.bmi;
         final bmiStatus = UserStore().bmiStatus;
         final bmiColor = UserStore().bmiColor;
 
@@ -162,7 +163,7 @@ class _HealthPageState extends State<HealthPage> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    bmi.toStringAsFixed(1),
+                    bmi != null ? bmi.toStringAsFixed(1) : "--",
                     style: const TextStyle(
                       color: white,
                       fontSize: 52,
@@ -197,10 +198,10 @@ class _HealthPageState extends State<HealthPage> {
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: FractionallySizedBox(
-                  widthFactor: (bmi.clamp(15, 35) - 15) / 20,
+                  widthFactor: bmi != null ? (bmi.clamp(15, 35) - 15) / 20 : 0.0,
                   child: Container(
                     decoration: BoxDecoration(
-                      color: white,
+                      color: bmiColor,
                       borderRadius: BorderRadius.circular(4),
                       boxShadow: [
                         BoxShadow(

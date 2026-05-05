@@ -20,13 +20,13 @@ class AuthApi extends BaseApi {
     });
 
     // 如果登录成功，保存Token
-    if (response['code'] == 200 && response['data'] != null) {
-      final token = response['data']['token'];
-      if (token != null) {
+    if (response['code'] == 0 && response['data'] != null) {
+      final tokenValue = response['data'];
+      if (tokenValue != null) {
+        final token = tokenValue.toString();
         await BaseApi.saveToken(token);
       }
     }
-
     return response;
   }
 

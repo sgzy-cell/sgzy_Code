@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-
 import 'About.dart';
 import 'AccountSetting.dart';
 import 'HelpFeedback.dart';
 import 'Logout.dart';
 import 'PrivacyPolicy.dart';
+import '../stores/user_store.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -104,6 +104,9 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Widget _buildUserInfo() {
+    final userInfo = UserStore().value;
+    final displayName = userInfo.nickname.isNotEmpty ? userInfo.nickname : userInfo.username;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
@@ -179,9 +182,9 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
-            "用户名",
-            style: TextStyle(
+          Text(
+            displayName.isNotEmpty ? displayName : "用户名",
+            style: const TextStyle(
               color: white,
               fontSize: 22,
               fontWeight: FontWeight.bold,
@@ -194,9 +197,9 @@ class _ProfilePageState extends State<ProfilePage> {
               color: white.withOpacity(0.2),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Text(
-              "user@example.com",
-              style: TextStyle(
+            child: Text(
+              userInfo.username.isNotEmpty ? userInfo.username : "user@example.com",
+              style: const TextStyle(
                 color: white,
                 fontSize: 13,
               ),
@@ -227,6 +230,7 @@ class _ProfilePageState extends State<ProfilePage> {
             icon: Icons.person_outline,
             title: "账户设置",
             subtitle: "管理个人信息和偏好",
+            iconColor: primary,
             onTap: () {
               Navigator.push(
                 context,
@@ -251,6 +255,7 @@ class _ProfilePageState extends State<ProfilePage> {
             icon: Icons.lock_outline,
             title: "隐私政策",
             subtitle: "查看我们的隐私条款",
+            iconColor: primary,
             onTap: () {
               Navigator.push(
                 context,
@@ -277,6 +282,7 @@ class _ProfilePageState extends State<ProfilePage> {
             icon: Icons.help_outline,
             title: "帮助与反馈",
             subtitle: "获取帮助或提交建议",
+            iconColor: primary,
             onTap: () {
               Navigator.push(
                 context,
@@ -301,6 +307,7 @@ class _ProfilePageState extends State<ProfilePage> {
             icon: Icons.info_outline,
             title: "关于我们",
             subtitle: "了解应用信息",
+            iconColor: primary,
             onTap: () {
               Navigator.push(
                 context,
@@ -325,11 +332,11 @@ class _ProfilePageState extends State<ProfilePage> {
             icon: Icons.logout,
             title: "退出登录",
             subtitle: "安全退出当前账号",
-            color: const Color(0xFFEF4444),
+            iconColor: const Color(0xFFEF4444),
             onTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => const AccountSecurityPage()),
+                MaterialPageRoute(builder: (context) => const LogoutPage()),
               );
             },
           ),
@@ -342,7 +349,7 @@ class _ProfilePageState extends State<ProfilePage> {
     required IconData icon,
     required String title,
     required String subtitle,
-    Color color = const Color(0xFF2D3748),
+    required Color iconColor,
     required VoidCallback onTap,
   }) {
     return InkWell(
@@ -357,13 +364,13 @@ class _ProfilePageState extends State<ProfilePage> {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    color.withOpacity(0.15),
-                    color.withOpacity(0.08),
+                    iconColor.withOpacity(0.15),
+                    iconColor.withOpacity(0.08),
                   ],
                 ),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, color: color, size: 22),
+              child: Icon(icon, color: iconColor, size: 22),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -395,6 +402,7 @@ class _ProfilePageState extends State<ProfilePage> {
       ),
     );
   }
+
 
   Widget _buildVersionInfo() {
     return Container(

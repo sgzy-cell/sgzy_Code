@@ -13,7 +13,6 @@ class ScheduleDetail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 和你项目统一主色
     const Color primary = Color(0xFF5B86E5);
     return Scaffold(
       backgroundColor: const Color(0xFFD4E7FF),
@@ -51,7 +50,6 @@ class ScheduleDetail extends StatelessWidget {
         padding: const EdgeInsets.all(18),
         child: Column(
           children: [
-            // 顶部大标题渐变卡片
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(22),
@@ -79,7 +77,7 @@ class ScheduleDetail extends StatelessWidget {
                   const SizedBox(width: 14),
                   Expanded(
                     child: Text(
-                      schedule.title,
+                      schedule.scheduleName,
                       style: const TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.bold,
@@ -93,7 +91,6 @@ class ScheduleDetail extends StatelessWidget {
 
             const SizedBox(height: 16),
 
-            // 详情内容 一体式圆角卡片
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 10),
@@ -113,7 +110,7 @@ class ScheduleDetail extends StatelessWidget {
                   _detailItem(
                     icon: Icons.location_on_rounded,
                     title: '地点',
-                    content: schedule.location.isEmpty ? '暂无地点' : schedule.location,
+                    content: schedule.address.isEmpty ? '暂无地点' : schedule.address,
                     color: primary,
                   ),
                   _line(),
@@ -127,14 +124,21 @@ class ScheduleDetail extends StatelessWidget {
                   _detailItem(
                     icon: Icons.access_time_filled_rounded,
                     title: '日程时间',
-                    content: '${schedule.startTime.format(context)} — ${schedule.endTime.format(context)}',
+                    content: '${_formatTime(schedule.startTime)} — ${_formatTime(schedule.endTime)}',
+                    color: primary,
+                  ),
+                  _line(),
+                  _detailItem(
+                    icon: Icons.person_outline_rounded,
+                    title: '教师',
+                    content: schedule.teacherName.isEmpty ? '暂无教师信息' : schedule.teacherName,
                     color: primary,
                   ),
                   _line(),
                   _detailItem(
                     icon: Icons.note_rounded,
                     title: '备注',
-                    content: schedule.remark.isEmpty ? '暂无备注内容' : schedule.remark,
+                    content: '日程ID: ${schedule.id}',
                     color: primary,
                   ),
                 ],
@@ -146,7 +150,10 @@ class ScheduleDetail extends StatelessWidget {
     );
   }
 
-  // 分割线
+  String _formatTime(DateTime time) {
+    return '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+  }
+
   Widget _line() {
     return const Padding(
       padding: EdgeInsets.symmetric(horizontal: 20),
@@ -154,7 +161,6 @@ class ScheduleDetail extends StatelessWidget {
     );
   }
 
-  // 自定义详情条目
   Widget _detailItem({
     required IconData icon,
     required String title,
@@ -201,7 +207,6 @@ class ScheduleDetail extends StatelessWidget {
     );
   }
 
-  // 删除弹窗美化
   void _showDeleteDialog(BuildContext context) {
     showDialog(
       context: context,

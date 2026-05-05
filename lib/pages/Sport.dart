@@ -121,7 +121,7 @@ class _SportPageState extends State<SportPage> {
                       onTap: () {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (context) => const SportRunningPage()),
+                          MaterialPageRoute(builder: (context) => const RunningPage()),
                         );
                       },
                       child: Container(
@@ -349,22 +349,6 @@ class _SportPageState extends State<SportPage> {
           ),
           const SizedBox(height: 8),
         ],
-      ),
-      floatingActionButton: Container(
-        decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [primary, Color(0xFF7B9FEA)]),
-            borderRadius: BorderRadius.circular(32),
-            boxShadow: [
-              BoxShadow(color: primary.withOpacity(0.4), blurRadius: 14, offset: const Offset(0, 5))
-            ]),
-        child: FloatingActionButton(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          child: const Icon(Icons.add, color: white, size: 30),
-          onPressed: () {
-            // TODO: 添加新的运动记录
-          },
-        ),
       ),
     );
   }

@@ -1,6 +1,12 @@
+import 'dart:convert';
+import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:schedule_hub/routes/app_routes.dart';
+import 'package:schedule_hub/utils/jwt_util.dart';
 
 import '../api/auth_api.dart';
+import '../stores/user_store.dart';
 
 class Login extends StatefulWidget {
   const Login({super.key});
@@ -202,12 +208,43 @@ class _LoginState extends State<Login> with SingleTickerProviderStateMixin {
 
       // 关闭加载对话框
       Navigator.pop(context);
+      final code = result['code'];
+      final message = result['message'] ?? '未知错误';
 
-      // 保存用户信息到 UserStore
-      // UserStore().login(result['token'], result['user']);
+      if (code == 0 && result['data'] != null) {
+        final token = result['data'].toString();
+        final jwtUsername = JwtUtil.getUsername(token) ?? username;
+        final jwtNickname = JwtUtil.getNickname(token) ?? username;
+        final role = JwtUtil.getRole(token);
+        final height = JwtUtil.getHeight(token) ?? 0.0;
+        final weight = JwtUtil.getWeight(token) ?? 0.0;
+        final bmi  = JwtUtil.getBMI(token);
+        final studentId = JwtUtil.getStudentId(token);
+        final jwPassword = JwtUtil.getJwPassword(token);
 
-      // 跳转到首页
-      Navigator.pushReplacementNamed(context, '/home');
+          // 保存用户信息到 UserStore
+          UserStore().updateBasicInfo(
+            jwtUsername,
+            jwtNickname, // 昵称暂时使用用户名
+          );
+          UserStore().updateHeightWeight(height, weight);
+          if (bmi != null) {
+            UserStore().updateBMI(bmi);
+          }
+          UserStore().updateStudentInfo(studentId, jwPassword);
+
+        // 跳转到首页
+          if (role == 1) {
+            Navigator.pushReplacementNamed(context, AppRoutes.admin);
+          }
+          else {
+            Navigator.pushReplacementNamed(context, AppRoutes.home);
+          }
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('登录失败：$message')),
+          );
+        }
     } catch (e) {
       // 关闭加载对话框
       Navigator.pop(context);

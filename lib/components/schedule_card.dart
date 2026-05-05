@@ -13,7 +13,7 @@ class ScheduleCard extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
@@ -23,14 +23,14 @@ class ScheduleCard extends StatelessWidget {
               schedule.color.withOpacity(0.1),
             ],
           ),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(8),
           border: Border(
-            left: BorderSide(color: schedule.color, width: 4),
+            left: BorderSide(color: schedule.color, width: 3),
           ),
           boxShadow: [
             BoxShadow(
               color: schedule.color.withOpacity(0.15),
-              blurRadius: 6,
+              blurRadius: 4,
               offset: const Offset(0, 2),
             ),
           ],
@@ -38,44 +38,44 @@ class ScheduleCard extends StatelessWidget {
         child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                schedule.title,
-                textAlign: TextAlign.center,
+                schedule.scheduleName,
+                textAlign: TextAlign.left,
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 11,
                   fontWeight: FontWeight.bold,
                   color: schedule.color,
-                  height: 1.2,
+                  height: 1.1,
                 ),
                 softWrap: true,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+                maxLines: null,
               ),
-              if (schedule.location.isNotEmpty) ...[
-                const SizedBox(height: 3),
+              if (schedule.address != null && schedule.address.isNotEmpty) ...[
+                const SizedBox(height: 2),
                 Row(
-                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Icon(
                       Icons.location_on,
-                      size: 10,
-                      color: schedule.color.withOpacity(0.7),
+                      size: 9,
+                      color: schedule.color.withOpacity(0.8),
                     ),
                     const SizedBox(width: 2),
-                    Flexible(
+                    Expanded(
                       child: Text(
-                        schedule.location,
-                        textAlign: TextAlign.center,
+                        schedule.address,
+                        textAlign: TextAlign.left,
                         style: TextStyle(
-                          fontSize: 10,
-                          color: schedule.color.withOpacity(0.7),
+                          fontSize: 9,
+                          color: schedule.color.withOpacity(0.8),
                           fontWeight: FontWeight.w500,
+                          height: 1.1,
                         ),
                         softWrap: true,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        maxLines: null,
                       ),
                     ),
                   ],

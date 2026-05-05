@@ -1,11 +1,24 @@
 import 'package:flutter/material.dart';
 
+import '../viewmodels/UserInfo.dart';
+
 // 全局单例，整个App共享这一份数据
 class UserStore extends ValueNotifier<UserInfo> {
   // 单例模式
   static final UserStore _instance = UserStore._internal();
   factory UserStore() => _instance;
-  UserStore._internal() : super(UserInfo());
+  UserStore._internal() : super(UserInfo(username: "", nickname: "", role: 0));
+
+  //初始化用户信息
+  void initUser(String username, String nickname, int role, String studentId, String jwPassword) {
+    value = UserInfo(
+      username: username,
+      nickname: nickname,
+      role: role,
+      studentId: studentId,
+      jwPassword: jwPassword,
+    );
+  }
 
   // 更新身高体重
   void updateHeightWeight(double height, double weight) {
@@ -16,32 +29,46 @@ class UserStore extends ValueNotifier<UserInfo> {
   }
 
   // 更新基本信息
-  void updateBasicInfo(String username, String email) {
+  void updateBasicInfo(String username, String nickname) {
     value = value.copyWith(
       username: username,
-      email: email,
+      nickname: nickname
     );
   }
 
-  // 计算BMI
-  double get bmi {
-    if (value.height <= 0 || value.weight <= 0) return 0;
-    // BMI = 体重(kg) / 身高(m)²
-    return value.weight / ((value.height / 100) * (value.height / 100));
+  // 更新学号和教务密码
+  void updateStudentInfo(String? studentId, String? jwPassword) {
+    value = value.copyWith(
+      studentId: studentId,
+      jwPassword: jwPassword,
+    );
+  }
+
+  //更新BMI
+  void updateBMI(double bmi) {
+    value = value.copyWith(bmi: bmi);
   }
 
   // 获取BMI状态
   String get bmiStatus {
-    final bmiValue = bmi;
+    final bmiValue = value.bmi;
+    if (bmiValue == null) return "未知，请前往个人信息界面设置身高体重";
+    if (bmiValue == 0.0) return "提供信息有误";
     if (bmiValue < 18.5) return "偏瘦";
     if (bmiValue < 24) return "正常";
     if (bmiValue < 28) return "偏胖";
     return "肥胖";
   }
 
+  void logout() {
+    // 将用户名、昵称、角色等全部清空，相当于新安装 App 时的状态
+    value = UserInfo(username: "", nickname: "", role: 0);
+  }
+
   // 获取BMI对应的颜色
   Color get bmiColor {
-    final bmiValue = bmi;
+    final bmiValue = value.bmi;
+    if (bmiValue == null) return Colors.grey;
     if (bmiValue < 18.5) return const Color(0xFF4ecdc4);
     if (bmiValue < 24) return const Color(0xFF66bb6a);
     if (bmiValue < 28) return const Color(0xFFffa726);
@@ -123,32 +150,3 @@ class UserStore extends ValueNotifier<UserInfo> {
   }
 }
 
-// 用户信息模型
-class UserInfo {
-  final String username;
-  final String email;
-  final double height; // 单位：cm
-  final double weight; // 单位：kg
-
-  UserInfo({
-    this.username = "用户名",
-    this.email = "user@example.com",
-    this.height = 175.0,
-    this.weight = 65.0,
-  });
-
-  // 复制对象并修改属性
-  UserInfo copyWith({
-    String? username,
-    String? email,
-    double? height,
-    double? weight,
-  }) {
-    return UserInfo(
-      username: username ?? this.username,
-      email: email ?? this.email,
-      height: height ?? this.height,
-      weight: weight ?? this.weight,
-    );
-  }
-}

@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:schedule_hub/constants/api_endpoints.dart';
+
+import '../api/base_api.dart';
+import '../api/user_api.dart';
 
 class ChangePasswordPage extends StatefulWidget {
   const ChangePasswordPage({super.key});
@@ -30,10 +34,10 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
     super.dispose();
   }
 
-  void _submitChangePassword() {
+  Future<void> _submitChangePassword() async {
     final oldPwd = _oldPasswordCtrl.text.trim();
     final newPwd = _newPasswordCtrl.text.trim();
-    final confirmPwd = _confirmPasswordCtrl.text.trim();
+    final rePwd = _confirmPasswordCtrl.text.trim();
 
     if (oldPwd.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -56,21 +60,66 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
       return;
     }
 
-    if (newPwd != confirmPwd) {
+    if (newPwd != rePwd) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("两次输入的新密码不一致")),
       );
       return;
     }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text("密码修改成功")),
+    //显示加载状态
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const Center(child: CircularProgressIndicator()),
     );
+    try {
+      //接入后端接口
+      final result = await UserApi.changePassword(newPassword: newPwd, oldPassword: oldPwd, rePassword: rePwd);
 
-    _oldPasswordCtrl.clear();
-    _newPasswordCtrl.clear();
-    _confirmPasswordCtrl.clear();
-    Navigator.pop(context);
+      // 关闭加载对话框
+      if (mounted) {
+        Navigator.pop(context);
+      }
+
+      final code = result['code'];
+      final message = result['message'] ?? '操作失败!';
+
+      if (code == 0) {
+        // 成功 - 显示成功提示
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("密码修改成功")),
+        );
+
+        _oldPasswordCtrl.clear();
+        _newPasswordCtrl.clear();
+        _confirmPasswordCtrl.clear();
+
+        if (mounted) {
+          Navigator.pop(context);
+        }
+      } else {
+        // 失败 - 显示错误提示
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message)),
+        );
+      }
+    } catch (e) {
+      // 关闭加载对话框
+      if (mounted) {
+        Navigator.pop(context);
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("修改失败：${e.toString()}")),
+      );
+    }
+
+
+    // _oldPasswordCtrl.clear();
+    // _newPasswordCtrl.clear();
+    // _confirmPasswordCtrl.clear();
+    // Navigator.pop(context);
   }
 
   @override
